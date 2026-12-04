@@ -1,0 +1,17 @@
+# Maven / Java
+target/
+*.class
+*.jar
+*.war
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.vscode/*
+!.vscode/settings.json
+*.iml
+.idea/
+
+# OS
+Thumbs.db
+Desktop.ini
