@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.dormitory.utility_service.client.DormServiceClient;
 import com.dormitory.utility_service.entity.UtilityBill;
 import com.dormitory.utility_service.exception.UtilityBillNotFoundException;
 import com.dormitory.utility_service.repository.UtilityBillRepository;
@@ -14,9 +15,13 @@ import com.dormitory.utility_service.repository.UtilityBillRepository;
 public class UtilityBillService {
 
 	private final UtilityBillRepository utilityBillRepository;
+	private final DormServiceClient dormServiceClient;
 
-	public UtilityBillService(UtilityBillRepository utilityBillRepository) {
+	public UtilityBillService(
+			UtilityBillRepository utilityBillRepository,
+			DormServiceClient dormServiceClient) {
 		this.utilityBillRepository = utilityBillRepository;
+		this.dormServiceClient = dormServiceClient;
 	}
 
 	public List<UtilityBill> findAll(Long roomId, String billingMonth, String status) {
@@ -30,6 +35,7 @@ public class UtilityBillService {
 
 	@Transactional
 	public UtilityBill create(UtilityBill utilityBill) {
+		dormServiceClient.getRoom(utilityBill.getRoomId());
 		utilityBill.setId(null);
 		return utilityBillRepository.save(utilityBill);
 	}
