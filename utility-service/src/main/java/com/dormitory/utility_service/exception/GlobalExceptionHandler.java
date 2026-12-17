@@ -12,6 +12,27 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+	@ExceptionHandler(ReferencedRoomNotFoundException.class)
+	public ResponseEntity<Map<String, String>> handleReferencedRoomNotFound(
+			ReferencedRoomNotFoundException exception) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				.body(Map.of("message", exception.getMessage()));
+	}
+
+	@ExceptionHandler(DormServiceBadGatewayException.class)
+	public ResponseEntity<Map<String, String>> handleDormServiceBadGateway(
+			DormServiceBadGatewayException exception) {
+		return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+				.body(Map.of("message", exception.getMessage()));
+	}
+
+	@ExceptionHandler(DormServiceUnavailableException.class)
+	public ResponseEntity<Map<String, String>> handleDormServiceUnavailable(
+			DormServiceUnavailableException exception) {
+		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+				.body(Map.of("message", exception.getMessage()));
+	}
+
 	@ExceptionHandler(UtilityBillNotFoundException.class)
 	public ResponseEntity<Map<String, String>> handleUtilityBillNotFound(
 			UtilityBillNotFoundException exception) {
