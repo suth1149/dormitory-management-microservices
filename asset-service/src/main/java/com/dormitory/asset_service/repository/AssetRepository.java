@@ -1,13 +1,20 @@
 package com.dormitory.asset_service.repository;
 
-import com.dormitory.asset_service.entity.Asset;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
-import java.util.Optional;
+import com.dormitory.asset_service.entity.Asset;
 
-@Repository
 public interface AssetRepository extends JpaRepository<Asset, Long> {
-    Optional<Asset> findByCode(String code);
-}
 
+	boolean existsByAssetCode(String assetCode);
+
+	boolean existsByAssetCodeAndIdNot(String assetCode, Long id);
+
+	List<Asset> findByCategoryIgnoreCase(String category);
+
+	List<Asset> findByStatusIgnoreCase(String status);
+
+	List<Asset> findByCategoryIgnoreCaseAndStatusIgnoreCase(String category, String status);
+}

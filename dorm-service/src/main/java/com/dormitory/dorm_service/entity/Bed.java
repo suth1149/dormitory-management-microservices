@@ -1,34 +1,66 @@
 package com.dormitory.dorm_service.entity;
 
-import com.dormitory.dorm_service.enums.BedStatus;
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(name = "beds")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
 public class Bed {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "room_id", nullable = false)
-    private Room room;
+	@NotBlank
+	@Column(nullable = false, unique = true)
+	private String bedCode;
 
-    @Column(name = "bed_code", nullable = false, unique = true)
-    private String bedCode;
+	@NotNull
+	@Column(nullable = false)
+	private Long roomId;
 
-    @Column(name = "current_student_id", unique = true)
-    private Long currentStudentId;
+	@NotBlank
+	@Column(nullable = false)
+	private String status = "AVAILABLE";
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    @Builder.Default
-    private BedStatus status = BedStatus.AVAILABLE;
+	public Bed() {
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public String getBedCode() {
+		return bedCode;
+	}
+
+	public void setBedCode(String bedCode) {
+		this.bedCode = bedCode;
+	}
+
+	public Long getRoomId() {
+		return roomId;
+	}
+
+	public void setRoomId(Long roomId) {
+		this.roomId = roomId;
+	}
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
 }
-
