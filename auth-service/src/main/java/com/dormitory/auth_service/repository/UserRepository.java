@@ -1,6 +1,7 @@
 package com.dormitory.auth_service.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -16,9 +17,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
 	boolean existsByEmailAndIdNot(String email, Long id);
 
-	List<User> findByRoleIgnoreCase(String role);
+	Optional<User> findByIdAndDeletedFalse(Long id);
 
-	List<User> findByActive(boolean active);
+	Optional<User> findByUsernameAndDeletedFalse(String username);
 
-	List<User> findByRoleIgnoreCaseAndActive(String role, boolean active);
+	List<User> findByDeletedFalse();
+
+	List<User> findByRoleIgnoreCaseAndDeletedFalse(String role);
+
+	List<User> findByActiveAndDeletedFalse(boolean active);
+
+	List<User> findByRoleIgnoreCaseAndActiveAndDeletedFalse(String role, boolean active);
 }

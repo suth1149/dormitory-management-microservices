@@ -1,6 +1,7 @@
 package com.dormitory.asset_service.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -12,9 +13,13 @@ public interface AssetRepository extends JpaRepository<Asset, Long> {
 
 	boolean existsByAssetCodeAndIdNot(String assetCode, Long id);
 
-	List<Asset> findByCategoryIgnoreCase(String category);
+	Optional<Asset> findByIdAndDeletedFalse(Long id);
 
-	List<Asset> findByStatusIgnoreCase(String status);
+	List<Asset> findByDeletedFalse();
 
-	List<Asset> findByCategoryIgnoreCaseAndStatusIgnoreCase(String category, String status);
+	List<Asset> findByCategoryIgnoreCaseAndDeletedFalse(String category);
+
+	List<Asset> findByStatusIgnoreCaseAndDeletedFalse(String status);
+
+	List<Asset> findByCategoryIgnoreCaseAndStatusIgnoreCaseAndDeletedFalse(String category, String status);
 }

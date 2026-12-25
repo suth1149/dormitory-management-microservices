@@ -1,6 +1,8 @@
 package com.dormitory.utility_service.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +31,7 @@ public class UtilityBillService {
 	}
 
 	public UtilityBill findById(Long id) {
-		return utilityBillRepository.findById(id)
+		return utilityBillRepository.findByIdAndDeletedFalse(id)
 				.orElseThrow(() -> new UtilityBillNotFoundException(id));
 	}
 
@@ -43,6 +45,9 @@ public class UtilityBillService {
 	@Transactional
 	public UtilityBill update(Long id, UtilityBill updatedUtilityBill) {
 		UtilityBill utilityBill = findById(id);
+		if (!Objects.equals(utilityBill.getRoomId(), updatedUtilityBill.getRoomId())) {
+			dormServiceClient.getRoom(updatedUtilityBill.getRoomId());
+		}
 		utilityBill.setRoomId(updatedUtilityBill.getRoomId());
 		utilityBill.setBillingMonth(updatedUtilityBill.getBillingMonth());
 		utilityBill.setElectricityKwh(updatedUtilityBill.getElectricityKwh());
@@ -54,6 +59,24 @@ public class UtilityBillService {
 
 	@Transactional
 	public void delete(Long id) {
-		utilityBillRepository.delete(findById(id));
+		UtilityBill utilityBill = utilityBillRepository.findById(id)
+				.orElseThrow(() -> new UtilityBillNotFoundException(id));
+		if (!utilityBill.isDeleted()) {
+			utilityBill.setDeleted(true);
+			utilityBill.setDeletedAt(LocalDateTime.now());
+			utilityBillRepository.save(utilityBill);
+		}
+	}
+
+	@Transactional
+	public UtilityBill restore(Long id) {
+		UtilityBill utilityBill = utilityBillRepository.findById(id)
+				.orElseThrow(() -> new UtilityBillNotFoundException(id));
+		if (utilityBill.isDeleted()) {
+			utilityBill.setDeleted(false);
+			utilityBill.setDeletedAt(null);
+			return utilityBillRepository.save(utilityBill);
+		}
+		return utilityBill;
 	}
 }

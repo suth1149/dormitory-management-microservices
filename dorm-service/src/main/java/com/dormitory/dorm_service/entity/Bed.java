@@ -1,5 +1,7 @@
 package com.dormitory.dorm_service.entity;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -28,6 +30,11 @@ public class Bed {
 	@NotBlank
 	@Column(nullable = false)
 	private String status = "AVAILABLE";
+
+	@Column(nullable = false)
+	private boolean deleted = false;
+
+	private LocalDateTime deletedAt;
 
 	public Bed() {
 	}
@@ -62,5 +69,21 @@ public class Bed {
 
 	public void setStatus(String status) {
 		this.status = status;
+	}
+
+	public boolean isDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
+	}
+
+	public LocalDateTime getDeletedAt() {
+		return deletedAt;
+	}
+
+	public void setDeletedAt(LocalDateTime deletedAt) {
+		this.deletedAt = deletedAt;
 	}
 }
