@@ -1,0 +1,91 @@
+version: '3.8'
+
+services:
+  auth-mysql:
+    image: mysql:8.0
+    container_name: dorm-auth-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: auth_db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - auth_mysql_data:/var/lib/mysql
+    networks:
+      - dorm-network
+
+  dorm-mysql:
+    image: mysql:8.0
+    container_name: dorm-dorm-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: dorm_db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3308:3306"
+    volumes:
+      - dorm_mysql_data:/var/lib/mysql
+    networks:
+      - dorm-network
+
+  utility-mysql:
+    image: mysql:8.0
+    container_name: dorm-utility-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: utility_db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3309:3306"
+    volumes:
+      - utility_mysql_data:/var/lib/mysql
+    networks:
+      - dorm-network
+
+  asset-mysql:
+    image: mysql:8.0
+    container_name: dorm-asset-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: asset_db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3310:3306"
+    volumes:
+      - asset_mysql_data:/var/lib/mysql
+    networks:
+      - dorm-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: dorm-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    networks:
+      - dorm-network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: dorm-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - dorm-network
+
+volumes:
+  auth_mysql_data:
+  dorm_mysql_data:
+  utility_mysql_data:
+  asset_mysql_data:
+
+networks:
+  dorm-network:
+    driver: bridge
+
