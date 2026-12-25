@@ -11,6 +11,8 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,20 +38,35 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 			return;
 		}
 
-		String token = header.substring(7);
-		if (jwtService.isTokenValid(token)
-				&& SecurityContextHolder.getContext().getAuthentication() == null) {
-			String username = jwtService.extractUsername(token);
-			String role = jwtService.extractRole(token);
-			String authority = (role != null && role.startsWith("ROLE_")) ? role : "ROLE_" + role;
+		String token = header.substring(7).trim();
+		if (token.isEmpty()) {
+			filterChain.doFilter(request, response);
+			return;
+		}
 
-			UsernamePasswordAuthenticationToken authentication =
-					new UsernamePasswordAuthenticationToken(
-							username,
-							null,
-							List.of(new SimpleGrantedAuthority(authority)));
-			authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-			SecurityContextHolder.getContext().setAuthentication(authentication);
+		try {
+			Claims claims = jwtService.extractClaims(token);
+			String username = claims.getSubject();
+			String role = claims.get("role", String.class);
+
+			if (username != null
+					&& !username.isBlank()
+					&& role != null
+					&& !role.isBlank()
+					&& SecurityContextHolder.getContext().getAuthentication() == null) {
+				String normalizedRole = role.trim().toUpperCase();
+				String authority = normalizedRole.startsWith("ROLE_") ? normalizedRole : "ROLE_" + normalizedRole;
+
+				UsernamePasswordAuthenticationToken authentication =
+						new UsernamePasswordAuthenticationToken(
+								username,
+								null,
+								List.of(new SimpleGrantedAuthority(authority)));
+				authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+				SecurityContextHolder.getContext().setAuthentication(authentication);
+			}
+		} catch (JwtException | IllegalArgumentException exception) {
+			SecurityContextHolder.clearContext();
 		}
 
 		filterChain.doFilter(request, response);

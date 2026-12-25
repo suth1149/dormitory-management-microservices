@@ -49,6 +49,10 @@ public class JwtService {
 		return parseClaims(token).get("role", String.class);
 	}
 
+	public Claims extractClaims(String token) {
+		return parseClaims(token);
+	}
+
 	public boolean isTokenValid(String token) {
 		try {
 			Claims claims = parseClaims(token);
