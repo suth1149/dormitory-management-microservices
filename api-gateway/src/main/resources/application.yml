@@ -1,0 +1,47 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - "${CORS_ALLOWED_ORIGINS:http://localhost:3000}"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - PATCH
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders:
+                  - "*"
+                allowCredentials: true
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**,/api/users/**
+            - id: dorm-service
+              uri: lb://dorm-service
+              predicates:
+                - Path=/api/rooms/**,/api/beds/**
+            - id: utility-service
+              uri: lb://utility-service
+              predicates:
+                - Path=/api/utility-bills/**
+            - id: asset-service
+              uri: lb://asset-service
+              predicates:
+                - Path=/api/assets/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: "${EUREKA_SERVER_URL:http://localhost:8761/eureka/}"
