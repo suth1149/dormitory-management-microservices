@@ -3,8 +3,10 @@ package com.dormitory.dorm_service.service;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.dormitory.dorm_service.entity.Room;
 import com.dormitory.dorm_service.exception.DuplicateRoomCodeException;
@@ -25,6 +27,10 @@ public class RoomService {
 		return roomRepository.findByFilters(status, building, floor);
 	}
 
+	public List<Room> findTrash() {
+		return roomRepository.findByDeletedTrueOrderByDeletedAtDesc();
+	}
+
 	public Room findById(Long id) {
 		return roomRepository.findByIdAndDeletedFalse(id)
 				.orElseThrow(() -> new RoomNotFoundException(id));
@@ -35,6 +41,7 @@ public class RoomService {
 		if (roomRepository.existsByRoomCode(room.getRoomCode())) {
 			throw new DuplicateRoomCodeException(room.getRoomCode());
 		}
+		validateOccupancy(room);
 
 		room.setId(null);
 		return roomRepository.save(room);
@@ -47,6 +54,7 @@ public class RoomService {
 		if (roomRepository.existsByRoomCodeAndIdNot(updatedRoom.getRoomCode(), id)) {
 			throw new DuplicateRoomCodeException(updatedRoom.getRoomCode());
 		}
+		validateOccupancy(updatedRoom);
 
 		room.setRoomCode(updatedRoom.getRoomCode());
 		room.setBuilding(updatedRoom.getBuilding());
@@ -78,5 +86,21 @@ public class RoomService {
 			return roomRepository.save(room);
 		}
 		return room;
+	}
+
+	@Transactional
+	public void permanentDelete(Long id) {
+		Room room = roomRepository.findById(id)
+				.orElseThrow(() -> new RoomNotFoundException(id));
+		roomRepository.delete(room);
+	}
+
+	private void validateOccupancy(Room room) {
+		if (room.getCapacity() != null && room.getCurrentOccupancy() > room.getCapacity()) {
+			throw new ResponseStatusException(
+					HttpStatus.BAD_REQUEST,
+					"Số người đang ở (" + room.getCurrentOccupancy()
+							+ ") không được vượt quá sức chứa của phòng (" + room.getCapacity() + ").");
+		}
 	}
 }

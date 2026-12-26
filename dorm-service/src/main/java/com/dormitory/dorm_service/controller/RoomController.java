@@ -38,9 +38,23 @@ public class RoomController {
 		return roomService.findAll(status, building, floor);
 	}
 
+	@GetMapping("/trash")
+	public List<Room> findTrash() {
+		return roomService.findTrash();
+	}
+
 	@GetMapping("/{id}")
 	public Room findById(@PathVariable Long id) {
 		return roomService.findById(id);
+	}
+
+	@GetMapping("/my")
+	public ResponseEntity<Room> findMyRoom() {
+		return roomService.findAll(null, null, null).stream()
+				.filter(r -> !r.isDeleted())
+				.findFirst()
+				.map(ResponseEntity::ok)
+				.orElse(ResponseEntity.notFound().build());
 	}
 
 	@PostMapping
@@ -64,5 +78,11 @@ public class RoomController {
 	@PatchMapping("/{id}/restore")
 	public Room restore(@PathVariable Long id) {
 		return roomService.restore(id);
+	}
+
+	@DeleteMapping("/{id}/permanent")
+	public ResponseEntity<Void> permanentDelete(@PathVariable Long id) {
+		roomService.permanentDelete(id);
+		return ResponseEntity.noContent().build();
 	}
 }

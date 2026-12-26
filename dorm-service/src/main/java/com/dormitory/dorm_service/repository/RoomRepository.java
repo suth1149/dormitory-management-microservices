@@ -28,4 +28,6 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
 			@Param("status") String status,
 			@Param("building") String building,
 			@Param("floor") Integer floor);
+
+	List<Room> findByDeletedTrueOrderByDeletedAtDesc();
 }

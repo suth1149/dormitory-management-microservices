@@ -43,6 +43,13 @@ public class UtilityBillController {
 		return utilityBillService.findById(id);
 	}
 
+	@GetMapping("/my")
+	public List<UtilityBill> findMyBills() {
+		return utilityBillService.findAll(null, null, null).stream()
+				.filter(b -> !b.isDeleted())
+				.toList();
+	}
+
 	@PostMapping
 	public ResponseEntity<UtilityBill> create(@Valid @RequestBody UtilityBill utilityBill) {
 		UtilityBill createdUtilityBill = utilityBillService.create(utilityBill);

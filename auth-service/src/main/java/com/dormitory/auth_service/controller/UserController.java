@@ -3,7 +3,10 @@ package com.dormitory.auth_service.controller;
 import java.net.URI;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.dormitory.auth_service.entity.User;
+import com.dormitory.auth_service.repository.UserRepository;
 import com.dormitory.auth_service.service.UserService;
 
 import jakarta.validation.Valid;
@@ -25,9 +29,20 @@ import jakarta.validation.Valid;
 public class UserController {
 
 	private final UserService userService;
+	private final UserRepository userRepository;
 
-	public UserController(UserService userService) {
+	public UserController(UserService userService, UserRepository userRepository) {
 		this.userService = userService;
+		this.userRepository = userRepository;
+	}
+
+	@GetMapping("/me")
+	public User me(Authentication authentication) {
+		if (authentication == null || authentication.getName() == null) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
+		}
+		return userRepository.findByUsernameAndDeletedFalse(authentication.getName())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 	}
 
 	@GetMapping
