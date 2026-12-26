@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.dormitory.utility_service.client.DormServiceClient;
 import com.dormitory.utility_service.entity.UtilityBill;
+import com.dormitory.utility_service.event.UtilityBillEventPublisher;
 import com.dormitory.utility_service.exception.UtilityBillNotFoundException;
 import com.dormitory.utility_service.repository.UtilityBillRepository;
 
@@ -18,12 +19,15 @@ public class UtilityBillService {
 
 	private final UtilityBillRepository utilityBillRepository;
 	private final DormServiceClient dormServiceClient;
+	private final UtilityBillEventPublisher eventPublisher;
 
 	public UtilityBillService(
 			UtilityBillRepository utilityBillRepository,
-			DormServiceClient dormServiceClient) {
+			DormServiceClient dormServiceClient,
+			UtilityBillEventPublisher eventPublisher) {
 		this.utilityBillRepository = utilityBillRepository;
 		this.dormServiceClient = dormServiceClient;
+		this.eventPublisher = eventPublisher;
 	}
 
 	public List<UtilityBill> findAll(Long roomId, String billingMonth, String status) {
@@ -39,7 +43,9 @@ public class UtilityBillService {
 	public UtilityBill create(UtilityBill utilityBill) {
 		dormServiceClient.getRoom(utilityBill.getRoomId());
 		utilityBill.setId(null);
-		return utilityBillRepository.save(utilityBill);
+		UtilityBill savedBill = utilityBillRepository.save(utilityBill);
+		eventPublisher.publishBillCreated(savedBill);
+		return savedBill;
 	}
 
 	@Transactional
