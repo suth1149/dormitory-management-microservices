@@ -1,5 +1,6 @@
 package com.dormitory.asset_service.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -22,19 +23,19 @@ public class AssetService {
 
 	public List<Asset> findAll(String category, String status) {
 		if (category != null && status != null) {
-			return assetRepository.findByCategoryIgnoreCaseAndStatusIgnoreCase(category, status);
+			return assetRepository.findByCategoryIgnoreCaseAndStatusIgnoreCaseAndDeletedFalse(category, status);
 		}
 		if (category != null) {
-			return assetRepository.findByCategoryIgnoreCase(category);
+			return assetRepository.findByCategoryIgnoreCaseAndDeletedFalse(category);
 		}
 		if (status != null) {
-			return assetRepository.findByStatusIgnoreCase(status);
+			return assetRepository.findByStatusIgnoreCaseAndDeletedFalse(status);
 		}
-		return assetRepository.findAll();
+		return assetRepository.findByDeletedFalse();
 	}
 
 	public Asset findById(Long id) {
-		return assetRepository.findById(id)
+		return assetRepository.findByIdAndDeletedFalse(id)
 				.orElseThrow(() -> new AssetNotFoundException(id));
 	}
 
@@ -66,7 +67,24 @@ public class AssetService {
 
 	@Transactional
 	public void delete(Long id) {
-		Asset asset = findById(id);
-		assetRepository.delete(asset);
+		Asset asset = assetRepository.findById(id)
+				.orElseThrow(() -> new AssetNotFoundException(id));
+		if (!asset.isDeleted()) {
+			asset.setDeleted(true);
+			asset.setDeletedAt(LocalDateTime.now());
+			assetRepository.save(asset);
+		}
+	}
+
+	@Transactional
+	public Asset restore(Long id) {
+		Asset asset = assetRepository.findById(id)
+				.orElseThrow(() -> new AssetNotFoundException(id));
+		if (asset.isDeleted()) {
+			asset.setDeleted(false);
+			asset.setDeletedAt(null);
+			return assetRepository.save(asset);
+		}
+		return asset;
 	}
 }

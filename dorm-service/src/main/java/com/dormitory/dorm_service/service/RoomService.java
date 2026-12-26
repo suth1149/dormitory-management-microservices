@@ -1,5 +1,6 @@
 package com.dormitory.dorm_service.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -25,7 +26,7 @@ public class RoomService {
 	}
 
 	public Room findById(Long id) {
-		return roomRepository.findById(id)
+		return roomRepository.findByIdAndDeletedFalse(id)
 				.orElseThrow(() -> new RoomNotFoundException(id));
 	}
 
@@ -58,7 +59,24 @@ public class RoomService {
 
 	@Transactional
 	public void delete(Long id) {
-		Room room = findById(id);
-		roomRepository.delete(room);
+		Room room = roomRepository.findById(id)
+				.orElseThrow(() -> new RoomNotFoundException(id));
+		if (!room.isDeleted()) {
+			room.setDeleted(true);
+			room.setDeletedAt(LocalDateTime.now());
+			roomRepository.save(room);
+		}
+	}
+
+	@Transactional
+	public Room restore(Long id) {
+		Room room = roomRepository.findById(id)
+				.orElseThrow(() -> new RoomNotFoundException(id));
+		if (room.isDeleted()) {
+			room.setDeleted(false);
+			room.setDeletedAt(null);
+			return roomRepository.save(room);
+		}
+		return room;
 	}
 }

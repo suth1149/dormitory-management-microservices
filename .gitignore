@@ -8,10 +8,14 @@ target/
 
 # IDE
 .vscode/*
-!.vscode/settings.json
+
 *.iml
 .idea/
 
 # OS
 Thumbs.db
 Desktop.ini
+
+# Postman local files
+.postman/
+postman/

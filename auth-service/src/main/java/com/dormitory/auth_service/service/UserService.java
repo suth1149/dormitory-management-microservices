@@ -1,5 +1,6 @@
 package com.dormitory.auth_service.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -22,19 +23,19 @@ public class UserService {
 
 	public List<User> findAll(String role, Boolean active) {
 		if (role != null && active != null) {
-			return userRepository.findByRoleIgnoreCaseAndActive(role, active);
+			return userRepository.findByRoleIgnoreCaseAndActiveAndDeletedFalse(role, active);
 		}
 		if (role != null) {
-			return userRepository.findByRoleIgnoreCase(role);
+			return userRepository.findByRoleIgnoreCaseAndDeletedFalse(role);
 		}
 		if (active != null) {
-			return userRepository.findByActive(active);
+			return userRepository.findByActiveAndDeletedFalse(active);
 		}
-		return userRepository.findAll();
+		return userRepository.findByDeletedFalse();
 	}
 
 	public User findById(Long id) {
-		return userRepository.findById(id)
+		return userRepository.findByIdAndDeletedFalse(id)
 				.orElseThrow(() -> new UserNotFoundException(id));
 	}
 
@@ -72,7 +73,24 @@ public class UserService {
 
 	@Transactional
 	public void delete(Long id) {
-		User user = findById(id);
-		userRepository.delete(user);
+		User user = userRepository.findById(id)
+				.orElseThrow(() -> new UserNotFoundException(id));
+		if (!user.isDeleted()) {
+			user.setDeleted(true);
+			user.setDeletedAt(LocalDateTime.now());
+			userRepository.save(user);
+		}
+	}
+
+	@Transactional
+	public User restore(Long id) {
+		User user = userRepository.findById(id)
+				.orElseThrow(() -> new UserNotFoundException(id));
+		if (user.isDeleted()) {
+			user.setDeleted(false);
+			user.setDeletedAt(null);
+			return userRepository.save(user);
+		}
+		return user;
 	}
 }

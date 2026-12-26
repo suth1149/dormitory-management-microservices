@@ -1,5 +1,9 @@
 package com.dormitory.auth_service.entity;
 
+import java.time.LocalDateTime;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -30,12 +34,21 @@ public class User {
 	@Column(nullable = false, unique = true)
 	private String email;
 
+	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+	@Column(nullable = false)
+	private String password = "";
+
 	@NotBlank
 	@Column(nullable = false)
 	private String role = "STUDENT";
 
 	@Column(nullable = false)
 	private boolean active = true;
+
+	@Column(nullable = false)
+	private boolean deleted = false;
+
+	private LocalDateTime deletedAt;
 
 	public User() {
 	}
@@ -72,6 +85,14 @@ public class User {
 		this.email = email;
 	}
 
+	public String getPassword() {
+		return password;
+	}
+
+	public void setPassword(String password) {
+		this.password = password;
+	}
+
 	public String getRole() {
 		return role;
 	}
@@ -86,5 +107,21 @@ public class User {
 
 	public void setActive(boolean active) {
 		this.active = active;
+	}
+
+	public boolean isDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(boolean deleted) {
+		this.deleted = deleted;
+	}
+
+	public LocalDateTime getDeletedAt() {
+		return deletedAt;
+	}
+
+	public void setDeletedAt(LocalDateTime deletedAt) {
+		this.deletedAt = deletedAt;
 	}
 }

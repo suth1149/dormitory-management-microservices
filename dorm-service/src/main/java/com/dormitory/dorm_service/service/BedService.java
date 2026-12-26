@@ -1,5 +1,6 @@
 package com.dormitory.dorm_service.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -22,19 +23,19 @@ public class BedService {
 
 	public List<Bed> findAll(Long roomId, String status) {
 		if (roomId != null && status != null) {
-			return bedRepository.findByRoomIdAndStatusIgnoreCase(roomId, status);
+			return bedRepository.findByRoomIdAndStatusIgnoreCaseAndDeletedFalse(roomId, status);
 		}
 		if (roomId != null) {
-			return bedRepository.findByRoomId(roomId);
+			return bedRepository.findByRoomIdAndDeletedFalse(roomId);
 		}
 		if (status != null) {
-			return bedRepository.findByStatusIgnoreCase(status);
+			return bedRepository.findByStatusIgnoreCaseAndDeletedFalse(status);
 		}
-		return bedRepository.findAll();
+		return bedRepository.findByDeletedFalse();
 	}
 
 	public Bed findById(Long id) {
-		return bedRepository.findById(id)
+		return bedRepository.findByIdAndDeletedFalse(id)
 				.orElseThrow(() -> new BedNotFoundException(id));
 	}
 
@@ -64,7 +65,24 @@ public class BedService {
 
 	@Transactional
 	public void delete(Long id) {
-		Bed bed = findById(id);
-		bedRepository.delete(bed);
+		Bed bed = bedRepository.findById(id)
+				.orElseThrow(() -> new BedNotFoundException(id));
+		if (!bed.isDeleted()) {
+			bed.setDeleted(true);
+			bed.setDeletedAt(LocalDateTime.now());
+			bedRepository.save(bed);
+		}
+	}
+
+	@Transactional
+	public Bed restore(Long id) {
+		Bed bed = bedRepository.findById(id)
+				.orElseThrow(() -> new BedNotFoundException(id));
+		if (bed.isDeleted()) {
+			bed.setDeleted(false);
+			bed.setDeletedAt(null);
+			return bedRepository.save(bed);
+		}
+		return bed;
 	}
 }

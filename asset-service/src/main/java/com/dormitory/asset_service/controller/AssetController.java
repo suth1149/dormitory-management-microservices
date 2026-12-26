@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -57,5 +58,10 @@ public class AssetController {
 	public ResponseEntity<Void> delete(@PathVariable Long id) {
 		assetService.delete(id);
 		return ResponseEntity.noContent().build();
+	}
+
+	@PatchMapping("/{id}/restore")
+	public Asset restore(@PathVariable Long id) {
+		return assetService.restore(id);
 	}
 }

@@ -1,6 +1,7 @@
 package com.dormitory.dorm_service.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,9 +15,12 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
 
 	boolean existsByRoomCodeAndIdNot(String roomCode, Long id);
 
+	Optional<Room> findByIdAndDeletedFalse(Long id);
+
 	@Query("""
 			SELECT room FROM Room room
-			WHERE (:status IS NULL OR LOWER(room.status) = LOWER(:status))
+			WHERE room.deleted = false
+				AND (:status IS NULL OR LOWER(room.status) = LOWER(:status))
 				AND (:building IS NULL OR LOWER(room.building) = LOWER(:building))
 				AND (:floor IS NULL OR room.floor = :floor)
 			""")
